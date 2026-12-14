@@ -27,5 +27,27 @@ def get_user_orders(conn, user_id):
 
 def calculate_discount(price, discount):
     return price - (price * discount / 100)
+def test_pr_review(repo_owner: str, repo_name: str, pr_number: int):
+    # 1. Trigger a new review session (Ingest -> Analyze -> Agents -> Conflicts -> Synthesis)
+    res = requests.post(
+        f"{BASE_URL}/reviews",
+        json={"repo_owner": repo_owner, "repo_name": repo_name, "pr_number": pr_number},
+        timeout=15,
+    )
+    res.raise_for_status()
+    review_id = res.json()["id"]
+    print(f"Started review session: {review_id}")
+
+    # 2. Poll until the pipeline pauses at AWAITING_APPROVAL
+    while True:
+        status_res = requests.get(f"{BASE_URL}/reviews/{review_id}", timeout=10)
+        status_res.raise_for_status()
+        data = status_res.json()
+        status = data.get("status")
+        print(f"Current status: {status}")
+
+        if status in ("AWAITING_APPROVAL", "FAILED", "PUBLISHED"):
+            return data
+        time.sleep(3)
 
     return result
