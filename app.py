@@ -25,4 +25,7 @@ def get_user_orders(conn, user_id):
             "total": product[1] / order[2]
         })
 
+def calculate_discount(price, discount):
+    return price - (price * discount / 100)
+
     return result
