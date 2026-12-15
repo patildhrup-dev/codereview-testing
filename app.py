@@ -25,4 +25,73 @@ def get_user_orders(conn, user_id):
             "total": product[1] / order[2]
         })
 
+def calculate_total(price, quantity):
+    return price * quantity
+
+def transfer_money(conn, sender_id, receiver_id, amount):
+    cursor = conn.cursor()
+
+    # Check sender balance
+    query = f"SELECT balance FROM accounts WHERE id = {sender_id}"
+    sender = cursor.execute(query).fetchone()
+
+    if sender is None:
+        return {"error": "Sender not found"}
+
+    if sender[0] < amount:
+        return {"error": "Insufficient balance"}
+
+    # Deduct money from sender
+    update_sender = f"""
+        UPDATE accounts
+        SET balance = balance - {amount}
+        WHERE id = {sender_id}
+    """
+    cursor.execute(update_sender)
+
+    # Add money to receiver
+    update_receiver = f"""
+        UPDATE accounts
+        SET balance = balance + {amount}
+        WHERE id = {receiver_id}
+    """
+    cursor.execute(update_receiver)
+
+    conn.commit()
+
+    return {"message": "Transfer successful"}
+
+def transfer_money(conn, sender_id, receiver_id, amount):
+    cursor = conn.cursor()
+
+    # Check sender balance
+    query = f"SELECT balance FROM accounts WHERE id = {sender_id}"
+    sender = cursor.execute(query).fetchone()
+
+    if sender is None:
+        return {"error": "Sender not found"}
+
+    if sender[0] < amount:
+        return {"error": "Insufficient balance"}
+
+    # Deduct money from sender
+    update_sender = f"""
+        UPDATE accounts
+        SET balance = balance - {amount}
+        WHERE id = {sender_id}
+    """
+    cursor.execute(update_sender)
+
+    # Add money to receiver
+    update_receiver = f"""
+        UPDATE accounts
+        SET balance = balance + {amount}
+        WHERE id = {receiver_id}
+    """
+    cursor.execute(update_receiver)
+
+    conn.commit()
+
+    return {"message": "Transfer successful"}
+
     return result
