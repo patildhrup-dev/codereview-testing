@@ -25,4 +25,13 @@ def get_user_orders(conn, user_id):
             "total": product[1] / order[2]
         })
 
+def get_user(username):
+    conn = sqlite3.connect("test.db")
+    cursor = conn.cursor()
+
+    query = "SELECT * FROM users WHERE username = ?"
+
+    cursor.execute(query, (username,))
+    return cursor.fetchall()
+
     return result
